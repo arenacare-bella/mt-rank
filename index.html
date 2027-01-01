@@ -56,6 +56,12 @@ const LEAGUE = {
   "gold-1":"جولد ١","gold-2":"جولد ٢","gold-3":"جولد ٣",
   "diamond-1":"دايموند ١","diamond-2":"دايموند ٢","diamond-3":"دايموند ٣"
 };
+const EN2AR = {
+  "Bronze I":"برونز ١","Bronze II":"برونز ٢","Bronze III":"برونز ٣",
+  "Silver I":"سيلفر ١","Silver II":"سيلفر ٢","Silver III":"سيلفر ٣",
+  "Gold I":"جولد ١","Gold II":"جولد ٢","Gold III":"جولد ٣",
+  "Diamond I":"دايموند ١","Diamond II":"دايموند ٢","Diamond III":"دايموند ٣"
+};
 const app = document.getElementById("app");
 
 function clock(iso) {
@@ -84,9 +90,9 @@ function rangeText(d) {
   return "من <span class=\"num\">" + fmt(lo) + "</span> لـ <span class=\"num\">" + fmt(hi) + "</span>";
 }
 
-function render(d) {
+function render(d, source) {
   const stale = agoMin(d.checkedAt);
-  const league = LEAGUE[d.leagueSlug] || "—";
+  const league = EN2AR[d.leagueName] || LEAGUE[d.leagueSlug] || d.leagueName || "—";
   const change = typeof d.todayChange === "number" ? (d.todayChange >= 0 ? "+" + fmt(d.todayChange) : fmt(d.todayChange)) : "—";
   app.innerHTML = `
     <div class="card hero">
@@ -105,7 +111,7 @@ function render(d) {
       <div class="card"><div class="lbl">للدّايموند (3,000)</div><div class="mid">${d.toDiamond > 0 ? fmt(d.toDiamond) : "وصلت 🎉"}</div></div>
     </div>
     <div class="card ${stale > 90 ? "warn" : ""}">
-      <div class="lbl">آخر تحديث للبيانات</div>
+      <div class="lbl">آخر تحديث للبيانات · ${source || ""}</div>
       <div class="sub" style="margin-top:0">${clock(d.checkedAt)}${stale !== null ? " · " + agoText(stale) : ""}</div>
       ${stale > 90 ? '<div class="sub">الرقم ممكن يكون قديم شوية — دوس «حدّث الرقم».</div>' : ""}
     </div>`;
@@ -119,13 +125,61 @@ function fail(msg) {
   </div>`;
 }
 
+const LIVE = "https://r.jina.ai/https://mergeladder.com/player/9PJG8P9Y2";
+const num = s => parseInt(String(s).replace(/[^\d-]/g, ""), 10);
+
+function parseLive(txt) {
+  const t = txt.replace(/\r/g, "");
+  const g = (re) => { const m = t.match(re); return m ? m[1] : null; };
+  const trophies = g(/Current trophies\s*\n+\s*([\d,]+)/);
+  if (!trophies) return null;
+  const d = { trophies: num(trophies) };
+  const today = g(/\*\*([+-]?[\d,]+)\*\*\s*today/);
+  if (today) d.todayChange = num(today);
+  const league = g(/League\s*\n+\s*([A-Za-z]+\s+[IVX]+)/);
+  if (league) d.leagueName = league.trim();
+  const pct = g(/top ([\d.]+)%/);
+  if (pct) d.topPercent = parseFloat(pct);
+  const tracked = g(/of ([\d,]+) tracked players/);
+  if (tracked) d.trackedPlayers = num(tracked);
+  const upd = g(/Updated (\d+) min ago/);
+  if (upd) d.sourceUpdatedMinAgo = num(upd);
+  finish(d);
+  d.checkedAt = new Date().toISOString();
+  return d;
+}
+
+function finish(d) {
+  if (d.topPercent !== undefined && d.trackedPlayers) {
+    const dec = (String(d.topPercent).split(".")[1] || "").length;
+    const step = 0.5 * Math.pow(10, -dec);
+    d.rankEstimate = Math.max(1, Math.round(d.topPercent / 100 * d.trackedPlayers));
+    const lo = Math.max(1, Math.round((d.topPercent - step) / 100 * d.trackedPlayers));
+    const hi = Math.max(1, Math.round((d.topPercent + step) / 100 * d.trackedPlayers));
+    d.rankRange = [Math.min(lo, hi), Math.max(lo, hi)];
+  }
+  d.toDiamond = Math.max(0, 3000 - d.trophies);
+  return d;
+}
+
+function withTimeout(p, ms) {
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+}
+
 async function load() {
+  try {
+    const r = await withTimeout(fetch(LIVE, { cache: "no-store" }), 12000);
+    if (r.ok) {
+      const d = parseLive(await r.text());
+      if (d && typeof d.trophies === "number") { render(d, "مباشر من اللعبة"); return; }
+    }
+  } catch (e) { /* fall through to the saved copy */ }
   try {
     const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
     if (!d || typeof d.trophies !== "number") throw new Error("bad data");
-    render(d);
+    render(d, "آخر نسخة محفوظة");
   } catch (e) {
     fail("جرّب تانى كمان شوية.");
   }
