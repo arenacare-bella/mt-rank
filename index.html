@@ -37,6 +37,7 @@
     background:linear-gradient(180deg,#b9c8ff,#8fa6ff); }
   button:active { transform:scale(.99); }
   .skeleton { color:#5d688a; }
+  .num { direction:ltr; unicode-bidi:isolate; display:inline-block; }
 </style>
 </head>
 <body>
@@ -62,6 +63,15 @@ function clock(iso) {
   const d = new Date(iso);
   return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Cairo" });
 }
+function agoText(m) {
+  if (m < 1) return "دلوقتى";
+  if (m === 1) return "قبل دقيقة";
+  if (m === 2) return "قبل دقيقتين";
+  if (m <= 10) return "قبل " + m + " دقايق";
+  if (m < 60) return "قبل " + m + " دقيقة";
+  const h = Math.round(m / 60);
+  return h === 1 ? "قبل ساعة" : "قبل " + h + " ساعات";
+}
 function agoMin(iso) {
   if (!iso) return null;
   return Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -75,13 +85,13 @@ function render(d) {
     <div class="card hero">
       <div class="lbl">Starsteel</div>
       <div class="huge">${fmt(d.trophies)}</div>
-      <div class="sub">${league}${d.leagueName ? " · " + d.leagueName : ""}${d.season ? " · موسم " + d.season : ""}</div>
+      <div class="sub">${league}${d.season ? " · موسم " + d.season : ""}</div>
     </div>
     <div class="card">
       <div class="lbl">مركزك التقديرى فى العالم</div>
       <div class="big">${d.rankEstimate ? "#" + fmt(d.rankEstimate) : "—"}</div>
-      <div class="sub">${d.rankRange ? "بين #" + fmt(d.rankRange[0]) + " و #" + fmt(d.rankRange[1]) : ""}</div>
-      <div class="sub">أعلى ${d.topPercent ?? "—"}% من ${fmt(d.trackedPlayers)} لاعب</div>
+      <div class="sub">${d.rankRange ? "من <span class=\"num\">" + fmt(d.rankRange[0]) + "</span> لـ <span class=\"num\">" + fmt(d.rankRange[1]) + "</span>" : ""}</div>
+      <div class="sub">أعلى <span class="num">${d.topPercent ?? "—"}%</span> من ${fmt(d.trackedPlayers)} لاعب</div>
     </div>
     <div class="row">
       <div class="card"><div class="lbl">النهاردة</div><div class="mid">${change}</div></div>
@@ -89,7 +99,7 @@ function render(d) {
     </div>
     <div class="card ${stale > 90 ? "warn" : ""}">
       <div class="lbl">آخر تحديث للبيانات</div>
-      <div class="sub" style="margin-top:0">${clock(d.checkedAt)}${stale !== null ? " · قبل " + (stale < 1 ? "أقل من دقيقة" : fmt(stale) + " دقيقة") : ""}</div>
+      <div class="sub" style="margin-top:0">${clock(d.checkedAt)}${stale !== null ? " · " + agoText(stale) : ""}</div>
       ${stale > 90 ? '<div class="sub">الرقم ممكن يكون قديم شوية — دوس «حدّث الرقم».</div>' : ""}
     </div>`;
 }
