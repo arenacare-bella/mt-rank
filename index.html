@@ -68,7 +68,7 @@ function agoMin(iso) {
 }
 
 function render(d) {
-  const stale = agoMin(d.fetchedAt);
+  const stale = agoMin(d.checkedAt);
   const league = LEAGUE[d.leagueSlug] || "—";
   const change = typeof d.todayChange === "number" ? (d.todayChange >= 0 ? "+" + fmt(d.todayChange) : fmt(d.todayChange)) : "—";
   app.innerHTML = `
@@ -89,7 +89,7 @@ function render(d) {
     </div>
     <div class="card ${stale > 90 ? "warn" : ""}">
       <div class="lbl">آخر تحديث للبيانات</div>
-      <div class="sub" style="margin-top:0">${clock(d.fetchedAt)}${stale !== null ? " · قبل " + (stale < 1 ? "أقل من دقيقة" : fmt(stale) + " دقيقة") : ""}</div>
+      <div class="sub" style="margin-top:0">${clock(d.checkedAt)}${stale !== null ? " · قبل " + (stale < 1 ? "أقل من دقيقة" : fmt(stale) + " دقيقة") : ""}</div>
       ${stale > 90 ? '<div class="sub">الرقم ممكن يكون قديم شوية — دوس «حدّث الرقم».</div>' : ""}
     </div>`;
 }
