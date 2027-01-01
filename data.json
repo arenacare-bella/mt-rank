@@ -5,15 +5,16 @@
  "officialRank": null,
  "todayChange": 382,
  "topPercent": 0.08,
- "trackedPlayers": 621320,
+ "trackedPlayers": 621394,
  "leagueSlug": "gold-2",
- "sourceUpdatedMinAgo": 3,
+ "sourceUpdatedMinAgo": 6,
+ "season": 14,
  "rankEstimate": 497,
  "rankRange": [
   466,
   528
  ],
  "toDiamond": 696,
- "checkedAt": "2027-01-01T03:21:03+00:00",
- "changedAt": "2027-01-01T03:21:03+00:00"
+ "checkedAt": "2027-01-01T03:24:05+00:00",
+ "changedAt": "2027-01-01T03:24:05+00:00"
 }
