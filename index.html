@@ -77,6 +77,13 @@ function agoMin(iso) {
   return Math.round((Date.now() - new Date(iso).getTime()) / 60000);
 }
 
+function rangeText(d) {
+  if (!d.rankRange) return "تقديرى";
+  const [lo, hi] = d.rankRange;
+  if (hi / Math.max(lo, 1) > 1.8) return "تقديرى · الترتيب مش دقيق";
+  return "من <span class=\"num\">" + fmt(lo) + "</span> لـ <span class=\"num\">" + fmt(hi) + "</span>";
+}
+
 function render(d) {
   const stale = agoMin(d.checkedAt);
   const league = LEAGUE[d.leagueSlug] || "—";
@@ -90,7 +97,7 @@ function render(d) {
     <div class="card">
       <div class="lbl">مركزك التقديرى فى العالم</div>
       <div class="big">${d.rankEstimate ? "#" + fmt(d.rankEstimate) : "—"}</div>
-      <div class="sub">${d.rankRange ? "من <span class=\"num\">" + fmt(d.rankRange[0]) + "</span> لـ <span class=\"num\">" + fmt(d.rankRange[1]) + "</span>" : ""}</div>
+      <div class="sub">${rangeText(d)}</div>
       <div class="sub">أعلى <span class="num">${d.topPercent ?? "—"}%</span> من ${fmt(d.trackedPlayers)} لاعب</div>
     </div>
     <div class="row">
