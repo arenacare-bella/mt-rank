@@ -1,20 +1,20 @@
 {
  "tag": "9PJG8P9Y2",
  "name": "Tony",
- "trophies": 2304,
+ "trophies": 2297,
  "officialRank": null,
- "todayChange": 382,
- "topPercent": 0.08,
- "trackedPlayers": 621394,
+ "todayChange": 375,
+ "topPercent": 0.1,
+ "trackedPlayers": 622054,
  "leagueSlug": "gold-2",
- "sourceUpdatedMinAgo": 6,
+ "sourceUpdatedMinAgo": 0,
  "season": 13,
- "rankEstimate": 497,
+ "rankEstimate": 622,
  "rankRange": [
-  466,
-  528
+  311,
+  933
  ],
- "toDiamond": 696,
- "checkedAt": "2027-01-01T03:24:14+00:00",
- "changedAt": "2027-01-01T03:24:14+00:00"
+ "toDiamond": 703,
+ "checkedAt": "2027-01-01T03:48:33+00:00",
+ "changedAt": "2027-01-01T03:48:33+00:00"
 }
