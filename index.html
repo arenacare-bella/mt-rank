@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مركز Tony">
+<meta name="theme-color" content="#0b1020">
+<title>مركز Tony · Merge Tactics</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; min-height:100vh; padding:20px 16px 36px;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",system-ui,sans-serif;
+    background:radial-gradient(120% 80% at 50% 0%,#1a2450 0%,#0b1020 55%,#070a14 100%);
+    color:#eef1f8; -webkit-text-size-adjust:100%; }
+  .wrap { max-width:430px; margin:0 auto; }
+  h1 { font-size:17px; font-weight:600; margin:0 0 4px; color:#aab4d4; text-align:center; }
+  .tag { text-align:center; font-size:12px; color:#6f7ba0; margin-bottom:16px; letter-spacing:.05em; }
+  .card { background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.09);
+    border-radius:18px; padding:16px; margin-bottom:12px; }
+  .hero { background:linear-gradient(160deg,rgba(90,120,255,.28),rgba(140,80,255,.12));
+    border-color:rgba(130,150,255,.28); text-align:center; }
+  .lbl { font-size:12px; color:#98a3c6; margin-bottom:6px; }
+  .huge { font-size:60px; font-weight:800; line-height:1; letter-spacing:-.02em; }
+  .big { font-size:38px; font-weight:800; line-height:1.05; }
+  .mid { font-size:24px; font-weight:700; }
+  .sub { font-size:13px; color:#9aa6c8; margin-top:6px; }
+  .row { display:flex; gap:12px; }
+  .row .card { flex:1; text-align:center; padding:14px 10px; margin-bottom:12px; }
+  .note { font-size:12px; color:#7d89ad; line-height:1.7; margin:10px 4px 0; }
+  a { color:#9fb4ff; }
+  .warn { border-color:rgba(255,170,90,.35); background:rgba(255,150,60,.10); }
+  .err { border-color:rgba(255,120,120,.35); background:rgba(255,90,90,.10); }
+  button { width:100%; margin-top:14px; padding:15px; border-radius:14px; border:0;
+    font-size:16px; font-weight:700; font-family:inherit; color:#0b1020;
+    background:linear-gradient(180deg,#b9c8ff,#8fa6ff); }
+  button:active { transform:scale(.99); }
+  .skeleton { color:#5d688a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tony · Merge Tactics</h1>
+  <div class="tag">#9PJG8P9Y2</div>
+  <div id="app"><div class="card skeleton">بيحمّل…</div></div>
+  <button id="refresh">حدّث الرقم</button>
+  <p class="note">المصدر: MergeLadder (بيقرا من اللعبة). المركز تقديرى من نسبتك، والرقم الرسمى جوه اللعبة بيظهر لما توصل Diamond.</p>
+</div>
+<script>
+const fmt = n => (typeof n === "number" ? n.toLocaleString("en-US") : "—");
+const LEAGUE = {
+  "bronze-1":"برونز ١","bronze-2":"برونز ٢","bronze-3":"برونز ٣",
+  "silver-1":"سيلفر ١","silver-2":"سيلفر ٢","silver-3":"سيلفر ٣",
+  "gold-1":"جولد ١","gold-2":"جولد ٢","gold-3":"جولد ٣",
+  "diamond-1":"دايموند ١","diamond-2":"دايموند ٢","diamond-3":"دايموند ٣"
+};
+const app = document.getElementById("app");
+
+function clock(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" });
+}
+function agoMin(iso) {
+  if (!iso) return null;
+  return Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+}
+
+function render(d) {
+  const stale = agoMin(d.fetchedAt);
+  const league = LEAGUE[d.leagueSlug] || "—";
+  const change = typeof d.todayChange === "number" ? (d.todayChange >= 0 ? "+" + fmt(d.todayChange) : fmt(d.todayChange)) : "—";
+  app.innerHTML = `
+    <div class="card hero">
+      <div class="lbl">Starsteel</div>
+      <div class="huge">${fmt(d.trophies)}</div>
+      <div class="sub">${league}${d.leagueName ? " · " + d.leagueName : ""}${d.season ? " · موسم " + d.season : ""}</div>
+    </div>
+    <div class="card">
+      <div class="lbl">مركزك التقديرى فى العالم</div>
+      <div class="big">${d.rankEstimate ? "#" + fmt(d.rankEstimate) : "—"}</div>
+      <div class="sub">${d.rankRange ? "بين #" + fmt(d.rankRange[0]) + " و #" + fmt(d.rankRange[1]) : ""}</div>
+      <div class="sub">أعلى ${d.topPercent ?? "—"}% من ${fmt(d.trackedPlayers)} لاعب</div>
+    </div>
+    <div class="row">
+      <div class="card"><div class="lbl">النهاردة</div><div class="mid">${change}</div></div>
+      <div class="card"><div class="lbl">للدّايموند (3,000)</div><div class="mid">${d.toDiamond > 0 ? fmt(d.toDiamond) : "وصلت 🎉"}</div></div>
+    </div>
+    <div class="card ${stale > 90 ? "warn" : ""}">
+      <div class="lbl">آخر تحديث للبيانات</div>
+      <div class="sub" style="margin-top:0">${clock(d.fetchedAt)}${stale !== null ? " · قبل " + (stale < 1 ? "أقل من دقيقة" : fmt(stale) + " دقيقة") : ""}</div>
+      ${stale > 90 ? '<div class="sub">الرقم ممكن يكون قديم شوية — دوس «حدّث الرقم».</div>' : ""}
+    </div>`;
+}
+
+function fail(msg) {
+  app.innerHTML = `<div class="card err">
+    <div class="lbl">مش قادر أجيب الرقم</div>
+    <div class="sub" style="margin-top:0">${msg}</div>
+    <div class="sub"><a href="https://mergeladder.com/player/9PJG8P9Y2">افتح صفحتك على MergeLadder</a></div>
+  </div>`;
+}
+
+async function load() {
+  try {
+    const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    if (!d || typeof d.trophies !== "number") throw new Error("bad data");
+    render(d);
+  } catch (e) {
+    fail("جرّب تانى كمان شوية.");
+  }
+}
+
+document.getElementById("refresh").addEventListener("click", load);
+load();
+</script>
+</body>
+</html>
