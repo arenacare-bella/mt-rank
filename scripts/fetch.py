@@ -54,6 +54,7 @@ def parse(html):
 
 
 HEARTBEAT_MIN = 90
+MIN_GAP_MIN = 8
 KEYS = ("trophies", "topPercent", "trackedPlayers", "todayChange", "leagueSlug")
 
 
@@ -71,6 +72,15 @@ def main():
             old = json.load(f)
     except Exception:
         pass
+
+    if old and old.get("checkedAt"):
+        try:
+            age = now - datetime.datetime.fromisoformat(old["checkedAt"])
+            if age < datetime.timedelta(minutes=MIN_GAP_MIN):
+                print("checked recently, skipping")
+                return
+        except Exception:
+            pass
 
     changed = old is None or any(old.get(k) != data.get(k) for k in KEYS)
     data["checkedAt"] = now.isoformat(timespec="seconds")
