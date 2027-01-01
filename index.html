@@ -83,10 +83,14 @@ function agoMin(iso) {
   return Math.round((Date.now() - new Date(iso).getTime()) / 60000);
 }
 
+function isWide(d) {
+  return !!(d.rankRange && d.rankRange[1] / Math.max(d.rankRange[0], 1) > 1.8);
+}
+
 function rangeText(d) {
   if (!d.rankRange) return "تقديرى";
   const [lo, hi] = d.rankRange;
-  if (hi / Math.max(lo, 1) > 1.8) return "تقديرى · الترتيب مش دقيق";
+  if (hi / Math.max(lo, 1) > 1.8) return "تقديرى من نسبتك";
   return "من <span class=\"num\">" + fmt(lo) + "</span> لـ <span class=\"num\">" + fmt(hi) + "</span>";
 }
 
@@ -102,7 +106,7 @@ function render(d, source) {
     </div>
     <div class="card">
       <div class="lbl">مركزك التقديرى فى العالم</div>
-      <div class="big">${d.rankEstimate ? "#" + fmt(d.rankEstimate) : "—"}</div>
+      <div class="big">${d.rankEstimate ? (isWide(d) ? "≈ #" : "#") + fmt(d.rankEstimate) : "—"}</div>
       <div class="sub">${rangeText(d)}</div>
       <div class="sub">أعلى <span class="num">${d.topPercent ?? "—"}%</span> من ${fmt(d.trackedPlayers)} لاعب</div>
     </div>
