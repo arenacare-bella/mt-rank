@@ -39,7 +39,7 @@ def parse(html):
     m = re.search(r'"Updated ",(\d+)," min ago"', h)
     if m:
         d["sourceUpdatedMinAgo"] = int(m.group(1))
-    m = re.search(r"Merge Tactics Season (\d+)", h)
+    m = re.search(r"Season (\d+):", h)
     if m:
         d["season"] = int(m.group(1))
 
