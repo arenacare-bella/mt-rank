@@ -50,8 +50,11 @@ def parse(html):
         hi = max(1, round((pct + 0.005) / 100 * n))
         d["rankRange"] = [min(lo, hi), max(lo, hi)]
     d["toDiamond"] = max(0, DIAMOND - d["trophies"])
-    d["fetchedAt"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     return d
+
+
+HEARTBEAT_MIN = 90
+KEYS = ("trophies", "topPercent", "trackedPlayers", "todayChange", "leagueSlug")
 
 
 def main():
@@ -60,14 +63,31 @@ def main():
     except Exception as e:  # keep the last good file
         print(f"fetch failed: {e}", file=sys.stderr)
         sys.exit(1)
+
+    now = datetime.datetime.now(datetime.timezone.utc)
     old = None
     try:
         with open(OUT) as f:
             old = json.load(f)
     except Exception:
         pass
-    if old and all(old.get(k) == data.get(k) for k in ("trophies", "topPercent", "trackedPlayers", "todayChange")):
-        data["fetchedAt"] = old.get("fetchedAt", data["fetchedAt"])
+
+    changed = old is None or any(old.get(k) != data.get(k) for k in KEYS)
+    data["checkedAt"] = now.isoformat(timespec="seconds")
+    data["changedAt"] = now.isoformat(timespec="seconds") if changed else old.get("changedAt", now.isoformat(timespec="seconds"))
+
+    fresh_enough = False
+    if old and not changed:
+        try:
+            age = now - datetime.datetime.fromisoformat(old["checkedAt"])
+            fresh_enough = age < datetime.timedelta(minutes=HEARTBEAT_MIN)
+        except Exception:
+            fresh_enough = False
+
+    if fresh_enough:
+        print("no change, nothing to write")
+        return
+
     with open(OUT, "w") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print(json.dumps(data, ensure_ascii=False))
