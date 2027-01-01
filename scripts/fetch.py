@@ -45,9 +45,12 @@ def parse(html):
 
     if d.get("topPercent") is not None and d.get("trackedPlayers"):
         pct, n = d["topPercent"], d["trackedPlayers"]
+        txt = ("%f" % pct).rstrip("0")
+        decimals = len(txt.split(".")[1]) if "." in txt else 0
+        step = 0.5 * (10 ** -decimals)
         d["rankEstimate"] = max(1, round(pct / 100 * n))
-        lo = max(1, round((pct - 0.005) / 100 * n))
-        hi = max(1, round((pct + 0.005) / 100 * n))
+        lo = max(1, round((pct - step) / 100 * n))
+        hi = max(1, round((pct + step) / 100 * n))
         d["rankRange"] = [min(lo, hi), max(lo, hi)]
     d["toDiamond"] = max(0, DIAMOND - d["trophies"])
     return d
